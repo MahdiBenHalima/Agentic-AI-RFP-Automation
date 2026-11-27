@@ -5,3 +5,9 @@ rapidfuzz>=3.9,<4
 defusedxml>=0.7,<1
 PyMuPDF>=1.24,<3
 pytest>=8,<10
+requests>=2.31,<3
+python-dotenv>=1,<2
+psycopg2-binary>=2.9,<3
+SQLAlchemy>=2,<3
+alembic>=1.13,<2
+rank-bm25==0.2.2
