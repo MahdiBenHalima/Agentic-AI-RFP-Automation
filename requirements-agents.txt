@@ -1,0 +1,6 @@
+-r requirements.txt
+langchain-core>=0.3,<2
+langchain-ollama>=0.3,<2
+langgraph>=0.3,<2
+python-docx>=1.1,<2
+reportlab>=4,<6
