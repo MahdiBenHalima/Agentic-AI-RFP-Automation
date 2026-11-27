@@ -1,0 +1,111 @@
+{
+  "name": "Inspect tender reports",
+  "nodes": [
+    {
+      "parameters": {},
+      "id": "a1",
+      "name": "Manual Trigger",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "http://api:8000/workflows",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "{\"publication_number\":\"123456-2099\",\"lots\":[\"LOT-0001\"],\"inspect_only\":true,\"output_format\":\"json\"}",
+        "options": {
+          "timeout": 30000
+        }
+      },
+      "id": "a2",
+      "name": "Enqueue job",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        240,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "amount": 5,
+        "unit": "seconds"
+      },
+      "id": "a3",
+      "name": "Wait briefly",
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "position": [
+        480,
+        0
+      ],
+      "webhookId": "6ecbbcb0-6d3d-4a49-8b95-000000000001"
+    },
+    {
+      "parameters": {
+        "url": "={{ 'http://api:8000/workflows/' + $('Enqueue job').first().json.run_id }}",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "options": {
+          "timeout": 30000
+        }
+      },
+      "id": "a4",
+      "name": "Check job status",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        720,
+        0
+      ]
+    }
+  ],
+  "connections": {
+    "Manual Trigger": {
+      "main": [
+        [
+          {
+            "node": "Enqueue job",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Enqueue job": {
+      "main": [
+        [
+          {
+            "node": "Wait briefly",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Wait briefly": {
+      "main": [
+        [
+          {
+            "node": "Check job status",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "pinData": {}
+}

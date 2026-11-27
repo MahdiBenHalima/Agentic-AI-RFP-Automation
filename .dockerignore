@@ -1,0 +1,14 @@
+.git
+.github
+.env
+.env.*
+.venv
+**/__pycache__
+.pytest_cache
+data
+outputs
+artifacts
+*.pdf
+*.docx
+*.pem
+*.key

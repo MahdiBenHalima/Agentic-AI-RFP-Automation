@@ -1,0 +1,66 @@
+x-app: &app
+  build: .
+  environment:
+    DATABASE_URL: ${DATABASE_URL:?Set DATABASE_URL for the compose database}
+    OLLAMA_BASE_URL: http://ollama:11434
+    EMBEDDING_MODEL: mxbai-embed-large
+    OLLAMA_MODEL: qwen3:8b
+    RFP_API_TOKEN: ${RFP_API_TOKEN:?Set a random API token}
+    RFP_API_MAX_QUEUED: "30"
+  volumes:
+    - app-data:/app/data
+  depends_on:
+    postgres:
+      condition: service_healthy
+    ollama:
+      condition: service_started
+services:
+  postgres:
+    image: pgvector/pgvector:pg16
+    environment:
+      POSTGRES_DB: rfp
+      POSTGRES_USER: rfp
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set a database password}
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+      - ./database/init_vector.sql:/docker-entrypoint-initdb.d/01-vector.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U rfp -d rfp"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+  ollama:
+    image: ollama/ollama:0.6.8
+    volumes:
+      - ollama-data:/root/.ollama
+  api:
+    <<: *app
+    ports:
+      - "127.0.0.1:8000:8000"
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/health', timeout=5)"]
+      interval: 10s
+      timeout: 6s
+      retries: 12
+  worker:
+    <<: *app
+    command: ["python", "-m", "scripts.rfp_worker"]
+  research-worker:
+    <<: *app
+    command: ["python", "-m", "scripts.rfp_research_worker"]
+  n8n:
+    image: n8nio/n8n:1.98.2
+    profiles: ["automation"]
+    ports:
+      - "127.0.0.1:5678:5678"
+    environment:
+      N8N_ENCRYPTION_KEY: ${N8N_ENCRYPTION_KEY:-}
+      N8N_DIAGNOSTICS_ENABLED: "false"
+      N8N_PERSONALIZATION_ENABLED: "false"
+    volumes:
+      - n8n-data:/home/node/.n8n
+volumes:
+  app-data:
+  postgres-data:
+  ollama-data:
+  n8n-data:
